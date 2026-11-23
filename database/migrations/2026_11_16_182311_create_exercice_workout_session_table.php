@@ -17,6 +17,7 @@ return new class extends Migration
             $table->integer('sets');
             $table->integer('reps');
             $table->decimal('weight', 10, 2)->nullable();
+            $table->decimal('calories_burned', 10, 2)->nullable();
             $table->primary(['exercice_id', 'workout_session_id']);
             $table->timestamps();
         });

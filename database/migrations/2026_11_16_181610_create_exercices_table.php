@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('exercices', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('category_id')->constrained('categories','id');
+            $table->foreignId('category_id')->constrained('categories','id')->onDelete('cascade');
             $table->string('name');
             $table->string('video_url')->nullable();
             $table->text('description')->nullable();

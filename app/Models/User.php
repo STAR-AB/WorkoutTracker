@@ -22,6 +22,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'birth_date',
     ];
 
     /**
@@ -45,5 +47,13 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+    public function workouts()
+    {
+        return $this->hasMany(WorkoutSession::class);
     }
 }
