@@ -12,11 +12,10 @@ class UserController extends Controller
      */
     public function index()
     {
-        // display all users
-        $users = User::all();
-        return view('users.index', [
-            'users' => $users,
-        ]);
+        // Les utilisateurs, du plus récent au plus ancien, 10 par page
+        $users = User::latest()->paginate(7);
+
+        return view('clients', ['users' => $users]);
     }
 
     /**
@@ -33,16 +32,18 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        // create a new user
-        $name = $request->input('name');
-        $email = $request->input('email');
-        $password = $request->input('password');
-        User::create([
-            'name' => $name,
-            'email' => $email,
-            'password' => bcrypt($password) // Hash the password before storing it
+        $validate = $request->validate([
+            'name'       => 'required|string|max:50',
+            'email'      => 'required|email|unique:users',
+            'password'   => 'required|min:8',
+            'birth_date' => 'nullable|date',
+            'role'       => 'required|in:user,admin',
         ]);
-        return redirect()->route('users.index')->with('success', 'User created successfully.');
+
+        // Le mot de passe est haché automatiquement grâce au cast 'hashed' dans User
+        User::create($validate);
+
+        return redirect()->route('clients')->with('success', 'Client ajouté avec succès.');
     }
 
     /**
@@ -84,11 +85,15 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(User $user)
     {
-        // Delete the user with the given ID
-        $user = User::findOrFail($id);
+        // On ne peut pas supprimer son propre compte
+        if ($user->id == auth()->id()) {
+            return back()->withErrors(['delete' => 'Tu ne peux pas supprimer ton propre compte.']);
+        }
+
         $user->delete();
-        return redirect()->route('users.index');
+
+        return redirect()->route('clients')->with('success', 'Client supprimé.');
     }
 }

@@ -9,15 +9,13 @@ use Symfony\Component\HttpFoundation\Response;
 class CheckRole
 {
     /**
-     * Handle an incoming request.
-     *
-     * @param  Closure(Request): (Response)  $next
+     * Exemple d'utilisation dans une route : ->middleware('role:admin')
      */
-    public function handle(Request $request, Closure $next , $role): Response
+    public function handle(Request $request, Closure $next, string ...$roles): Response
     {
-        // if ($request->user()->role !== $role) {
-        //     abort(403);
-        // }
+        if (! $request->user() || ! in_array($request->user()->role, $roles, true)) {
+            abort(403);
+        }
 
         return $next($request);
     }

@@ -2,47 +2,61 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function RegisterFrom(){
+    public function RegisterFrom()
+    {
         return view('auth.register');
     }
-    public function Register(Request $request){
-        $validate  = $request->validate([
-            "name" => 'required|string|max:50',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:8',
-            'birth_date' => 'required|date'
+
+    public function Register(Request $request)
+    {
+        $validate = $request->validate([
+            'name'       => 'required|string|max:50',
+            'email'      => 'required|email|unique:users',
+            'password'   => 'required|min:8',
+            'birth_date' => 'required|date',
         ]);
-         User::create($validate);
-         return redirect('/login');
+
+        // Le mot de passe est haché automatiquement grâce au cast 'hashed' dans User
+        User::create($validate);
+
+        return redirect()->route('login');
     }
 
-
-    public function LoginFrom(){
+    public function LoginFrom()
+    {
         return view('auth.login');
     }
 
-    public function Login(Request $request){
-        $validate  = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|min:8',
+    public function Login(Request $request)
+    {
+        $validate = $request->validate([
+            'email'    => 'required|email',
+            'password' => 'required',
         ]);
-        if(Auth::attempt($validate)){
-            session()->regenerate();
-            return redirect('dashboard');
+
+        if (Auth::attempt($validate)) {
+            $request->session()->regenerate();
+
+            return redirect()->intended(route('dashboard'));
         }
-        else{
-            return back()->withErrors([
-            'email' => 'the provided credentials do not match our email'
+
+        return back()->withErrors([
+            'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');
-        }
+    }
+
+    public function Logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
     }
 }
-
-
-
