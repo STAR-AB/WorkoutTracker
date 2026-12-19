@@ -51,7 +51,7 @@ class UserController extends Controller
      */
     public function show(string $id)
     {
-          $user = User::findOrFail($id);
+        $user = User::findOrFail($id);
         return view('users.show', compact('user'));
     }
 
@@ -69,7 +69,7 @@ class UserController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $id)
-    { 
+    {
         // Update the user with the given ID coming from the edit form
         $user = User::findOrFail($id);
         $user->name = $request->input('name');
@@ -88,7 +88,7 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         // On ne peut pas supprimer son propre compte
-        if ($user->id == auth()->id()) {
+        if ($user->id == auth()->id()) { // the id show an error but the id() is a method to get the user id to compare it 
             return back()->withErrors(['delete' => 'Tu ne peux pas supprimer ton propre compte.']);
         }
 

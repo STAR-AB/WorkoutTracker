@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Workout;
+use App\Models\WorkoutSession;
 
 class WorkoutController extends Controller
 {
@@ -12,8 +12,8 @@ class WorkoutController extends Controller
      */
     public function index()
     {
-        $workouts = Workout::all();
-        return view('workouts.index' , ['workouts' => $workouts]);
+        $workouts = WorkoutSession::all();
+        return view('workouts.index' , compact('workouts'));
     }
 
     /**
@@ -36,7 +36,7 @@ class WorkoutController extends Controller
         ]);
 
         // Create the workout with the validated data
-        $workout = Workout::create($validatedData);
+        WorkoutSession::create($validatedData);
 
         return redirect()->route('workouts.index')->with('success', 'Workout created successfully.');
     }
